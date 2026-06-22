@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block doc_number_display %}{{ invoice_doc_number or order.doc_number }}{% endblock %}
+
+{% block content %}
+
+{# ══════════════════════════════════════════════════════════════
+   PAGE 1
+══════════════════════════════════════════════════════════════ #}
+
+{# ── PARTY INFO ── #}
+<table class="parties-outer">
+  <tr>
+
+    {# LEFT: 委託人資料 #}
+    <td class="party-col">
+      <div class="party-col-header">委託人資料</div>
+      <table class="party-fields">
+        <tr>
+          <td class="field-label">機構：</td>
+          <td class="field-value">{{ order.client_org or '—' }}</td>
+        </tr>
+        <tr>
+          <td class="field-label">收件人：</td>
+          <td class="field-value">{{ order.client_contact or '—' }}</td>
+        </tr>
+        <tr>
+          <td class="field-label">電話：</td>
+          <td class="field-value">{{ order.client_phone or '—' }}</td>
+        </tr>
+        <tr>
+          <td class="field-label">電郵：</td>
+          <td class="field-value">{{ order.client_email or '—' }}</td>
+        </tr>
+        <tr>
+          <td class="field-label">地址：</td>
+          <td class="field-value">{{ order.client_address or '—' }}</td>
+        </tr>
+      </table>
+    </td>
+
+    {# RIGHT: 收款方資料 #}
+    <td class="party-col right-col">
+      <div class="party-col-header">收款方資料</div>
+      <table class="party-fields">
+        <tr>
+          <td class="field-label">收款公司：</td>
+          <td class="field-value">{{ company_zh }}</td>
+        </tr>
+        <tr>
+          <td class="field-label">英文名稱：</td>
+          <td class="field-value">{{ company_en }}</td>
+        </tr>
+        <tr>
+          <td class="field-label">電話：</td>
+          <td class="field-value">{{ company_phone }}</td>
+        </tr>
+        <tr>
+          <td class="field-label">負責人：</td>
+          <td class="field-value">{{ company_director }}</td>
+        </tr>
+        <tr>
+          <td class="field-label">地址：</td>
+          <td class="field-value">{{ company_address }}</td>
+        </tr>
+        <tr>
+          <td class="field-label">電郵：</td>
+          <td class="field-value">{{ company_email }}</td>
+        </tr>
+      </table>
+    </td>
+
+  </tr>
+</table>
+
+{# ── SERVICE TABLE ── #}
+<table class="service-table">
+  <thead>
+    <tr>
+      <th style="width:25%;">課程服務</th>
+      <th style="width:45%;">詳情</th>
+      <th style="width:30%; text-align:right;">
+        {% if invoice_type == 'deposit' %}應付訂金
+        {% elif invoice_type == 'balance' %}應付尾款
+        {% else %}應付總額{% endif %}
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="col-service">{{ order.service_type or '—' }}</td>
+      <td class="pre-wrap">{{ order._service_details_display or order.service_details or '—' }}</td>
+      <td class="text-right amount-highlight">
+        HKD&nbsp;{{ "{:,.0f}".format(invoice_amount | float) }}
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+{# ── AMOUNT HIGHLIGHT BOX ── #}
+<table class="amount-box-table">
+  <tr>
+    <td>
+      <div class="amt-label">
+        {% if invoice_type == 'deposit' %}應付訂金 Amount Due (Deposit)
+        {% elif invoice_type == 'balance' %}應付尾款 Amount Due (Balance)
+        {% else %}應付總額 Total Amount Due{% endif %}
+      </div>
+      <div class="amt-value">
+        HKD&nbsp;{{ "{:,.0f}".format(invoice_amount | float) }}
+      </div>
+      <div class="amt-sub">請於付款後將收據轉發至 {{ company_email }}</div>
+    </td>
+  </tr>
+</table>
+
+{# ── PAYMENT BREAKDOWN (deposit / balance only) ── #}
+{% if invoice_type in ('deposit', 'balance') and order.total_amount %}
+<table class="breakdown-table">
+  <tr>
+    <td class="bd-label">合約總額 Contract Total</td>
+    <td class="bd-value">HKD&nbsp;{{ "{:,.0f}".format(order.total_amount | float) }}</td>
+  </tr>
+  {% if order.deposit_amount %}
+  <tr>
+    <td class="bd-label">訂金 Deposit (60%)</td>
+    <td class="bd-value">HKD&nbsp;{{ "{:,.0f}".format(order.deposit_amount | float) }}</td>
+  </tr>
+  {% endif %}
+  {% if order.balance_amount %}
+  <tr class="bd-total">
+    <td class="bd-label">尾款 Remaining Balance</td>
+    <td class="bd-value">HKD&nbsp;{{ "{:,.0f}".format(order.balance_amount | float) }}</td>
+  </tr>
+  {% endif %}
+</table>
+{% endif %}
+
+{# ── 上課地點 ── #}
+{% if order.location %}
+<table class="sec-heading-table">
+  <tr>
+    <td class="sec-accent">&nbsp;</td>
+    <td class="sec-label">上課地點</td>
+  </tr>
+</table>
+<table class="sec-box">
+  <tr><td class="pre-wrap">{{ order.location }}</td></tr>
+</table>
+{% endif %}
+
+{# ── 收費已包含 ── #}
+{% if effective_inclusions %}
+<table class="sec-heading-table">
+  <tr>
+    <td class="sec-accent">&nbsp;</td>
+    <td class="sec-label">收費已包含</td>
+  </tr>
+</table>
+<table class="sec-box">
+  <tr><td class="pre-wrap">{{ effective_inclusions }}</td></tr>
+</table>
+{% endif %}
+
+{# ── 備注 ── #}
+{% if order.notes %}
+<table class="sec-heading-table">
+  <tr>
+    <td class="sec-accent">&nbsp;</td>
+    <td class="sec-label">備注</td>
+  </tr>
+</table>
+<table class="sec-box">
+  <tr><td class="pre-wrap">{{ order.notes }}</td></tr>
+</table>
+{% endif %}
+
+
+{# ══════════════════════════════════════════════════════════════
+   PAGE 2 — 條款
+══════════════════════════════════════════════════════════════ #}
+<div class="page-continue-hint">▶ 還有下一頁</div>
+<div class="page-break"></div>
+
+{# ── 導師資料 ── #}
+<table class="sec-heading-table">
+  <tr>
+    <td class="sec-accent">&nbsp;</td>
+    <td class="sec-label">導師資料</td>
+  </tr>
+</table>
+
+{% if instructor1 and instructor1.name %}
+<table class="instructor-name-table">
+  <tr>
+    <td class="instructor-name-accent">&nbsp;</td>
+    <td class="instructor-name-label">{{ instructor1.title }}　{{ instructor1.name }}</td>
+  </tr>
+</table>
+<table class="sec-box">
+  <tr>
+    <td>
+      <div><span style="font-weight:700; color:#0d5e8a;">資歷：</span>{{ instructor1.qualification or '—' }}</div>
+      <div style="margin-top:5px;"><span style="font-weight:700; color:#0d5e8a;">簡介：</span>{{ instructor1.bio or '—' }}</div>
+    </td>
+  </tr>
+</table>
+{% endif %}
+
+{% if instructor2 and instructor2.name %}
+<table class="instructor-name-table">
+  <tr>
+    <td class="instructor-name-accent">&nbsp;</td>
+    <td class="instructor-name-label">{{ instructor2.title }}　{{ instructor2.name }}</td>
+  </tr>
+</table>
+<table class="sec-box">
+  <tr>
+    <td>
+      <div><span style="font-weight:700; color:#0d5e8a;">資歷：</span>{{ instructor2.qualification or '—' }}</div>
+      <div style="margin-top:5px;"><span style="font-weight:700; color:#0d5e8a;">簡介：</span>{{ instructor2.bio or '—' }}</div>
+    </td>
+  </tr>
+</table>
+{% endif %}
+
+{# ── 教練團隊 ── #}
+{% if team_intro %}
+<table class="sec-heading-table">
+  <tr>
+    <td class="sec-accent">&nbsp;</td>
+    <td class="sec-label">教練團隊</td>
+  </tr>
+</table>
+<table class="sec-box">
+  <tr><td class="pre-wrap">{{ team_intro }}</td></tr>
+</table>
+{% endif %}
+
+{# ── 有關惡劣天氣安排 ── #}
+<table class="sec-heading-table">
+  <tr>
+    <td class="sec-accent">&nbsp;</td>
+    <td class="sec-label">有關惡劣天氣安排</td>
+  </tr>
+</table>
+<table class="sec-box">
+  <tr>
+    <td>
+      {% if effective_weather_single %}
+      <div class="pre-wrap">{{ effective_weather_single }}</div>
+      {% elif weather_terms %}
+      <ul class="weather-list">
+        {% for item in weather_terms %}
+        <li><span class="num">{{ loop.index }}.</span><span>{{ item }}</span></li>
+        {% endfor %}
+      </ul>
+      {% if weather_footnotes %}
+      <div class="weather-footnote pre-wrap">{{ weather_footnotes }}</div>
+      {% endif %}
+      {% endif %}
+    </td>
+  </tr>
+</table>
+
+{# ── 保險相關 (dragon boat only) ── #}
+{% if show_insurance and insurance_items %}
+<table class="sec-heading-table">
+  <tr>
+    <td class="sec-accent">&nbsp;</td>
+    <td class="sec-label">保險相關</td>
+  </tr>
+</table>
+<table class="sec-box">
+  <tr>
+    <td>
+      {% for ins in insurance_items %}
+      <div style="margin-bottom:7px;">
+        <span style="font-weight:700; color:#0d5e8a;">{{ ins.title }}：</span>{{ ins.desc }}
+      </div>
+      {% endfor %}
+    </td>
+  </tr>
+</table>
+{% endif %}
+
+
+{# ══════════════════════════════════════════════════════════════
+   PAGE 3 — 付款
+══════════════════════════════════════════════════════════════ #}
+<div class="page-continue-hint">▶ 還有下一頁</div>
+<div class="page-break"></div>
+
+{# ── 付款方式 ── #}
+<table class="sec-heading-table">
+  <tr>
+    <td class="sec-accent">&nbsp;</td>
+    <td class="sec-label">付款方式</td>
+  </tr>
+</table>
+<table class="sec-box">
+  <tr>
+    <td>
+      <table class="payment-table">
+        <tr>
+          <td class="pay-label">銀行轉帳：</td>
+          <td>
+            {{ company_bank_name }}<br>
+            帳號：<strong>{{ company_bank_account }}</strong><br>
+            戶口名稱：{{ company_bank_holder }}
+          </td>
+        </tr>
+        <tr>
+          <td class="pay-label">轉數快 (FPS)：</td>
+          <td>
+            <strong>{{ company_fps }}</strong><br>
+            戶口名稱：{{ company_bank_holder }}
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+{# ── 付款條款 ── #}
+<table class="sec-heading-table">
+  <tr>
+    <td class="sec-accent">&nbsp;</td>
+    <td class="sec-label">付款條款</td>
+  </tr>
+</table>
+<table class="sec-box">
+  <tr>
+    <td>
+      {% if order.payment_terms %}
+        {{ order.payment_terms }}
+      {% elif invoice_type == 'full' %}
+        請於活動前付清全數款項。
+      {% elif invoice_type == 'balance' %}
+        請於活動前或當日繳清尾款。
+      {% else %}
+        訂金60%確認訂位，餘款於活動當日前繳清。
+      {% endif %}
+    </td>
+  </tr>
+</table>
+
+{% endblock %}

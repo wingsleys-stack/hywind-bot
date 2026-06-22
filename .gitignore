@@ -1,0 +1,34 @@
+# Secrets & credentials — NEVER commit these
+.env
+credentials.json
+*.pem
+*.p12
+service_account*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+venv/
+.venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Logs & temp files
+*.log
+*.tmp
+
+# Generated PDFs (large, not source)
+*.pdf
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp

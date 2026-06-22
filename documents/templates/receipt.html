@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block doc_number_display %}{{ receipt_doc_number or order.doc_number }}{% endblock %}
+
+{% block content %}
+
+{# ── PARTY INFO ── #}
+<table class="parties-outer">
+  <tr>
+
+    {# LEFT: 付款人資料 #}
+    <td class="party-col">
+      <div class="party-col-header">付款人資料</div>
+      <table class="party-fields">
+        <tr>
+          <td class="field-label">機構：</td>
+          <td class="field-value">{{ order.client_org or '—' }}</td>
+        </tr>
+        <tr>
+          <td class="field-label">收件人：</td>
+          <td class="field-value">{{ order.client_contact or '—' }}</td>
+        </tr>
+        <tr>
+          <td class="field-label">電話：</td>
+          <td class="field-value">{{ order.client_phone or '—' }}</td>
+        </tr>
+        <tr>
+          <td class="field-label">電郵：</td>
+          <td class="field-value">{{ order.client_email or '—' }}</td>
+        </tr>
+      </table>
+    </td>
+
+    {# RIGHT: 收款方資料 #}
+    <td class="party-col right-col">
+      <div class="party-col-header">收款方資料</div>
+      <table class="party-fields">
+        <tr>
+          <td class="field-label">收款公司：</td>
+          <td class="field-value">{{ company_zh }}</td>
+        </tr>
+        <tr>
+          <td class="field-label">英文名稱：</td>
+          <td class="field-value">{{ company_en }}</td>
+        </tr>
+        <tr>
+          <td class="field-label">電話：</td>
+          <td class="field-value">{{ company_phone }}</td>
+        </tr>
+        <tr>
+          <td class="field-label">電郵：</td>
+          <td class="field-value">{{ company_email }}</td>
+        </tr>
+      </table>
+    </td>
+
+  </tr>
+</table>
+
+{# ── AMOUNT RECEIVED — green highlight box ── #}
+<table class="amount-box-table receipt-green">
+  <tr>
+    <td>
+      <div class="amt-label">已收款項　Amount Received</div>
+      <div class="amt-value">
+        HKD&nbsp;{{ "{:,.0f}".format((payment_info.get('amount') or order.total_amount) | float) }}
+      </div>
+      <div class="amt-sub">
+        付款類型：{{ payment_info.get('payment_type') or '全數' }}
+        &nbsp;｜&nbsp;
+        付款日期：{{ payment_info.get('date') or today }}
+      </div>
+    </td>
+  </tr>
+</table>
+
+{# ── SERVICE SUMMARY TABLE ── #}
+<table class="sec-heading-table">
+  <tr>
+    <td class="sec-accent">&nbsp;</td>
+    <td class="sec-label">服務摘要</td>
+  </tr>
+</table>
+
+<table class="service-table">
+  <thead>
+    <tr>
+      <th style="width:18%;">課程</th>
+      <th style="width:28%;">詳情</th>
+      <th style="width:18%;">地點</th>
+      <th style="width:13%; text-align:right;">合約總額</th>
+      <th style="width:13%;">付款類型</th>
+      <th style="width:10%;">付款日期</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="col-service">{{ order.service_type or '—' }}</td>
+      <td class="pre-wrap" style="font-size:10px;">{{ order.service_details or order._service_details_display or '—' }}</td>
+      <td style="font-size:10px;">{{ order.location or '—' }}</td>
+      <td class="text-right" style="font-weight:700; color:#0d5e8a;">
+        HKD&nbsp;{{ "{:,.0f}".format(order.total_amount | float) if order.total_amount else '—' }}
+      </td>
+      <td class="text-center">{{ payment_info.get('payment_type') or '全數' }}</td>
+      <td class="text-center" style="font-size:10px;">{{ payment_info.get('date') or today }}</td>
+    </tr>
+  </tbody>
+</table>
+
+{# ── RETAIN NOTE ── #}
+<table width="100%" style="border-collapse:collapse; margin-top:14px;">
+  <tr>
+    <td style="border: 1px solid #b8d4e8; background:#e8f4fb; padding:10px 14px; text-align:center; font-size:10px; color:#0d5e8a; font-weight:700;">
+      此收據為付款憑證，請妥善保存。<br>
+      <span style="font-size:9.5px; font-weight:400; color:#555;">
+        This receipt is proof of payment. Please retain for your records.
+      </span>
+    </td>
+  </tr>
+</table>
+
+{% endblock %}
